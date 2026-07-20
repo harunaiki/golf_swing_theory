@@ -6,7 +6,7 @@
 
 import * as THREE from "three";
 import { CONST } from "./data.js";
-import { gripOnPlane, PLANE_NORMAL } from "./planeMath.js";
+import { gripOnPlane, PLANE_NORMAL, radiusDirAt } from "./planeMath.js";
 
 const MAT = (color) =>
   new THREE.MeshStandardMaterial({ color, metalness: 0, roughness: 0.9 });
@@ -201,9 +201,26 @@ export function updateGolferPose(refs, p) {
   orientCylinderBetween(refs.armR, shoulderRWorld, gripWorld, 1);
 
   // クラブ（リード腕=左腕の方向 + wristCock + shallowAngle。§8.2-3）
+  //
+  // wristCockは「リード腕とシャフトのなす角。180=一直線」(§9.2)。
+  // 以前は leadArmDir を PLANE_NORMAL 軸まわりに (180-wristCock) 度だけ
+  // applyAxisAngle で回転していたが、回転方向（符号）に根拠がなく、
+  // wristCockが大きく変化する切り返し付近（160台→85前後、約90°の回転）で
+  // シャフトが破綻した向きを向く原因になっていた。
+  //
+  // 代わりに、意味のはっきりした2方向を用意してクォータニオンでslerp補間する:
+  //   ・wristCock=180（一直線）のとき   → leadArmDir（腕の延長方向）
+  //   ・wristCockが最小（フルコック）のとき → outwardDir（中心Cから見て半径方向外向き。
+  //     理論の核心である「半径方向」に対応し、どの局面でも破綻しない自然な向き）
+  // この2方向の最短回転をslerpで補間するため、符号の恣意性がなく常に滑らかに繋がる。
   const leadArmDir = new THREE.Vector3().subVectors(gripWorld, shoulderLWorld).normalize();
-  const cockRad = deg(180 - p.wristCock); // 180=一直線(曲げなし)
-  const shaftInPlane = leadArmDir.clone().applyAxisAngle(PLANE_NORMAL, cockRad).normalize();
+  const outwardDir = radiusDirAt(p.gripAngle);
+  const cockT = THREE.MathUtils.clamp((180 - p.wristCock) / 100, 0, 1); // 180→0、80→1 目安
+  const qStart = new THREE.Quaternion(); // 恒等（leadArmDirそのまま）
+  const qEnd = new THREE.Quaternion().setFromUnitVectors(leadArmDir, outwardDir);
+  const qCock = new THREE.Quaternion().slerpQuaternions(qStart, qEnd, cockT);
+  const shaftInPlane = leadArmDir.clone().applyQuaternion(qCock).normalize();
+
   const shallowRad = deg(p.shallowAngle);
   const shaftDir = shaftInPlane
     .clone()

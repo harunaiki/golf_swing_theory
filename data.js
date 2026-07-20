@@ -70,7 +70,9 @@ export const CONST = {
   PLANE_CENTER: [0.05, 1.05, 0.28],
 
   // フラフープ半径
-  HOOP_RADIUS_DEFAULT: 0.9,
+  // 初期値0.9mは簡略化した人体（胴幅0.4m程度）に対して大きすぎ、頭上〜腰下まで
+  // 広がって「両手で持つ輪」に見えなかったため、見た目のバランスを取れる値へ調整（§0で許容）。
+  HOOP_RADIUS_DEFAULT: 0.5,
   HOOP_RADIUS_MIN: 0.05,
   HOOP_TUBE: 0.02,
 

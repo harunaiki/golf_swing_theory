@@ -297,7 +297,7 @@ function updateHoopDemo(dt) {
   if (demo.phase === "shrink") {
     const e = smoothstep(Math.min(demo.elapsed / HOOP_SHRINK_SEC, 1));
     const r = THREE.MathUtils.lerp(CONST.HOOP_RADIUS_DEFAULT, CONST.HOOP_RADIUS_MIN, e);
-    setHoopRadius(overlayRefs, r);
+    setHoopRadius(overlayRefs, r, e); // 半径と同時に中心位置もグリップへ収束
     if (demo.elapsed >= HOOP_SHRINK_SEC) {
       demo.phase = "hold";
       demo.elapsed = 0;
@@ -310,7 +310,7 @@ function updateHoopDemo(dt) {
       hoopCaptionEl.classList.add("hidden");
     }
   } else if (demo.phase === "reset") {
-    setHoopRadius(overlayRefs, CONST.HOOP_RADIUS_DEFAULT);
+    setHoopRadius(overlayRefs, CONST.HOOP_RADIUS_DEFAULT, 0);
     demo.active = false;
     demo.phase = null;
     scrubberEl.disabled = false;

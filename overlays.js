@@ -272,8 +272,15 @@ export function updateOverlays(ov, params, t, layers, gripWorld, golferRefs, sam
 }
 
 // ------------------------------------------------------------
-// フラフープ収束デモ用: 半径だけを外部から設定する
+// フラフープ収束デモ用: 半径と中心位置を外部から設定する
 // ------------------------------------------------------------
-export function setHoopRadius(ov, radius) {
+// 半径だけを0へ縮めると中心C（体幹寄りの浮いた点）に収束してしまい、
+// 「フラフープの最小形＝グリップ」という理論の核心（§4 / 用語集）が伝わらない。
+// converge(0→1) で中心位置もアドレス時のグリップ位置へ同時に補間し、
+// 縮小しきったときに実際のグリップ位置と一致するようにする。
+const ADDRESS_GRIP = gripOnPlane(0);
+
+export function setHoopRadius(ov, radius, converge = 0) {
   ov.hoopMesh.scale.setScalar(radius);
+  ov.hoopMesh.position.lerpVectors(C_VEC, ADDRESS_GRIP, THREE.MathUtils.clamp(converge, 0, 1));
 }
