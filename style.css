@@ -1,0 +1,332 @@
+/* style.css — §11 UI設計 / NFR-05 ダーク背景基調 */
+
+:root {
+  --bg: #1a1a1f;
+  --panel-bg: rgba(30, 30, 36, 0.92);
+  --text: #e8e6de;
+  --text-dim: #a7a49a;
+  --accent-purple: #7f77dd;
+  --accent-amber: #ef9f27;
+  --accent-teal: #1d9e75;
+  --accent-coral: #d85a30;
+  --border: rgba(232, 230, 222, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Hiragino Sans", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif;
+  overflow: hidden;
+}
+
+#app {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- ビューポート ---------- */
+#viewport {
+  position: absolute;
+  inset: 0;
+  bottom: 84px; /* タイムライン分を除く */
+}
+
+#viewport canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* ---------- 右パネル ---------- */
+#panel {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 280px;
+  max-height: calc(100vh - 84px - 32px);
+  background: var(--panel-bg);
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  color: var(--text);
+  overflow-y: auto;
+  backdrop-filter: blur(6px);
+  z-index: 10;
+}
+
+#panelInner {
+  padding: 14px 16px 18px;
+}
+
+.panel-section {
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-section:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+.panel-section h2 {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin: 0 0 8px;
+  color: var(--text-dim);
+  text-transform: none;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  padding: 4px 0;
+  cursor: pointer;
+  user-select: none;
+}
+
+.check input {
+  accent-color: var(--accent-purple);
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+
+.btn {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.btn.active {
+  background: var(--accent-purple);
+  border-color: var(--accent-purple);
+  color: #fff;
+}
+
+#hoopDemoBtn {
+  margin-top: 8px;
+  width: 100%;
+}
+
+.cam-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+#phaseName {
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 6px;
+  color: var(--accent-purple);
+}
+
+#phaseText {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text);
+  margin: 0;
+}
+
+.hoop-caption {
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: rgba(237, 147, 177, 0.15);
+  border: 1px solid rgba(237, 147, 177, 0.4);
+  border-radius: 6px;
+  font-size: 12px;
+  color: #ed93b1;
+}
+
+.hidden {
+  display: none !important;
+}
+
+#panelToggle {
+  display: none;
+}
+
+/* ---------- 下部タイムライン ---------- */
+#timelineBar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 84px;
+  background: var(--panel-bg);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 16px;
+  z-index: 10;
+}
+
+.iconbtn {
+  font-size: 16px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.speed-group {
+  display: flex;
+  gap: 4px;
+  flex: none;
+}
+
+.speed-btn.active {
+  background: var(--accent-teal);
+  border-color: var(--accent-teal);
+  color: #fff;
+}
+
+#timelineWrap {
+  position: relative;
+  flex: 1;
+  height: 48px;
+  display: flex;
+  align-items: center;
+}
+
+#phaseBands {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 20px;
+  border-radius: 4px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.phase-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  opacity: 0.55;
+  transition: opacity 0.15s ease;
+}
+
+.phase-band.current {
+  opacity: 1;
+}
+
+#scrubber {
+  position: relative;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  z-index: 2;
+}
+
+#scrubber::-webkit-slider-runnable-track {
+  height: 20px;
+  background: transparent;
+}
+
+#scrubber::-moz-range-track {
+  height: 20px;
+  background: transparent;
+}
+
+#scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 28px;
+  border-radius: 4px;
+  background: #fff;
+  border: 2px solid var(--accent-purple);
+  margin-top: -4px;
+  cursor: pointer;
+}
+
+#scrubber::-moz-range-thumb {
+  width: 14px;
+  height: 28px;
+  border-radius: 4px;
+  background: #fff;
+  border: 2px solid var(--accent-purple);
+  cursor: pointer;
+}
+
+#currentPhaseLabel {
+  flex: none;
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 160px;
+  text-align: right;
+  color: var(--text-dim);
+}
+
+/* ---------- モバイル（幅900px未満） ---------- */
+@media (max-width: 900px) {
+  #panel {
+    top: auto;
+    bottom: 84px;
+    right: 0;
+    left: 0;
+    width: 100%;
+    max-height: 40vh;
+    border-radius: 12px 12px 0 0;
+    transform: translateY(calc(100% - 40px));
+    transition: transform 0.25s ease;
+  }
+
+  #panel.open {
+    transform: translateY(0);
+  }
+
+  #panelToggle {
+    display: block;
+    position: absolute;
+    top: 4px;
+    right: 8px;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-size: 18px;
+    cursor: pointer;
+    z-index: 2;
+  }
+
+  #panelInner {
+    padding-top: 30px;
+  }
+
+  #currentPhaseLabel {
+    display: none;
+  }
+}

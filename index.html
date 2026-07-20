@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ゴルフスイング理論 3Dビジュアライザ</title>
+<link rel="stylesheet" href="style.css" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.166.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.166.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+  <div id="app">
+    <!-- 3Dビューポート -->
+    <div id="viewport"></div>
+
+    <!-- 右パネル -->
+    <aside id="panel">
+      <button id="panelToggle" aria-label="パネル開閉">☰</button>
+      <div id="panelInner">
+        <section class="panel-section">
+          <h2>⚙ 表示レイヤ</h2>
+          <label class="check"><input type="checkbox" id="layerPlane" checked /> プレーン</label>
+          <label class="check"><input type="checkbox" id="layerOrbit" checked /> 軌道円</label>
+          <label class="check"><input type="checkbox" id="layerVectors" checked /> ベクトル</label>
+          <label class="check"><input type="checkbox" id="layerPressure" checked /> 足圧</label>
+          <label class="check"><input type="checkbox" id="layerHandle" checked /> ハンドル</label>
+          <label class="check"><input type="checkbox" id="layerSpine" checked /> 脊柱ハイライト</label>
+          <label class="check"><input type="checkbox" id="layerHoop" /> フラフープ</label>
+          <button id="hoopDemoBtn" class="btn">収束デモ</button>
+        </section>
+
+        <section class="panel-section">
+          <h2>📷 カメラ</h2>
+          <div class="cam-grid">
+            <button class="btn cam-btn" data-cam="back">後方</button>
+            <button class="btn cam-btn" data-cam="front">正面</button>
+            <button class="btn cam-btn" data-cam="top">真上</button>
+            <button class="btn cam-btn" data-cam="oblique">斜め</button>
+          </div>
+        </section>
+
+        <section class="panel-section" id="phaseSection">
+          <h2>📖 フェーズ解説</h2>
+          <div id="phaseName">アドレス</div>
+          <p id="phaseText"></p>
+          <div id="hoopCaption" class="hoop-caption hidden">フラフープの最小形＝グリップ</div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- 下部タイムライン -->
+    <footer id="timelineBar">
+      <button id="playBtn" class="btn iconbtn" aria-label="再生/一時停止">▶</button>
+      <div class="speed-group">
+        <button class="btn speed-btn" data-speed="0.25">0.25x</button>
+        <button class="btn speed-btn" data-speed="0.5">0.5x</button>
+        <button class="btn speed-btn active" data-speed="1">1x</button>
+      </div>
+      <div id="timelineWrap">
+        <div id="phaseBands"></div>
+        <input type="range" id="scrubber" min="0" max="1" step="0.001" value="0" />
+      </div>
+      <div id="currentPhaseLabel">現在: アドレス</div>
+    </footer>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
